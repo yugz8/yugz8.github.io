@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- DIVISIO. © 2026 Hugo de Boelpaep. Tous droits réservés. Accès protégé : le site est chiffré (AES-256-GCM), seul un mot de passe autorisé l'ouvre. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="author" content="Hugo de Boelpaep">
+<title>DIVISIO, accès réservé</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M15%208H31a24%2024%200%200%201%200%2048H15a5%205%200%200%201-5-5V13a5%205%200%200%201%205-5Z%22%20fill%3D%22%23f0cfd8%22/%3E%3Cpath%20d%3D%22M15%208H33.2L26.8%2056H15a5%205%200%200%201-5-5V13a5%205%200%200%201%205-5Z%22%20fill%3D%22%237a1d3b%22/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#1d1d1f;background:#f5f5f7;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:34px 30px 28px;box-shadow:0 1px 2px rgba(29,29,31,.06),0 12px 40px rgba(122,29,59,.08)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.mark{width:34px;height:34px}
+.wm{font-weight:600;letter-spacing:.32em;font-size:15px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 18px;color:#6e6e73}
+label{display:block;font-size:13px;font-weight:500;margin:0 0 6px;color:#3a3a3c}
+input[type=password],input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:#1d1d1f;margin-bottom:14px}
+input:focus{outline:none;border-color:#7a1d3b;box-shadow:0 0 0 4px #f4dfe5}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:#3a3a3c;margin:2px 0 18px;font-weight:400}
+.chk input{width:16px;height:16px;accent-color:#7a1d3b;margin:0}
+button{width:100%;font:inherit;font-weight:600;padding:12px 16px;border:0;border-radius:999px;background:#7a1d3b;color:#fff;cursor:pointer}
+button:hover{background:#922447}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #f4dfe5;outline-offset:2px}
+.msg{min-height:22px;margin:12px 0 0;font-size:14px;color:#6e6e73}
+.msg.err{color:#b3261e}
+.foot{margin-top:22px;font-size:12px;color:#86868b;text-align:center;max-width:400px}
+textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;border:1px solid #d2d2d7;border-radius:12px;resize:none;height:118px;color:#1d1d1f;background:#fafafa;word-break:break-all}
+.sec{margin-top:18px}
+.sec button{background:#f4dfe5;color:#7a1d3b;margin-top:10px}
+.sec button:hover{background:#efd2da}
+@media(prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}.card{background:#1c1c1e;box-shadow:none}h1{color:#f5f5f7}label,.chk{color:#d1d1d6}input[type=password],input[type=text],textarea{background:#2c2c2e;border-color:#3a3a3c;color:#f5f5f7}}
+</style></head>
+<body>
+<main class="card" id="card" hidden>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><path id="dvD" d="M15 8H31a24 24 0 0 1 0 48H15a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5Z"/><clipPath id="dvL"><path d="M0 0H33.2L26.8 64H0Z"/></clipPath><clipPath id="dvR"><path d="M36 0H70V64H29.6Z"/></clipPath></defs><use href="#dvD" clip-path="url(#dvL)" fill="#7a1d3b"/><use href="#dvD" clip-path="url(#dvR)" fill="#f0cfd8"/><circle cx="33.8" cy="8" r="2.7" fill="#7a1d3b"/></svg><span class="wm">DIVISIO</span></div>
+  <h1>Accès réservé</h1>
+  <p>Entre ton mot de passe pour ouvrir DIVISIO.</p>
+  <form id="f" autocomplete="on">
+    <input type="text" name="username" value="DIVISIO" autocomplete="username" hidden>
+    <label for="pw">Mot de passe</label>
+    <input type="password" id="pw" autocomplete="current-password" required autofocus>
+    <label class="chk"><input type="checkbox" id="keep" checked> Rester connecté sur cet appareil</label>
+    <button type="submit" id="go">Ouvrir DIVISIO</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+</main>
+<div class="foot">© 2026 Hugo de Boelpaep. Tous droits réservés.</div>
+<script>
+const A = {"v":1,"b":"mxspi5r6","eph":"BBVTrDx/FLiVzTurRK6nnzr7n72pZLDO0CEOUIlJhGYNcXdZSn1HiKq4gn07hd7ehcJagd0MIv4QT5xPfdrFal0=","slots":[{"id":"65cabdb0d7eb","s":"LNiEX7aF6ormYNpNHGf+4A==","i":"t88Xs5vkEAmTGpFY","e":"2MnY3ItdUTSSiLF9pALAZfeUA1jw/W3BV046un7SS9Zx67yuovtchRjW+KHmRBWHIZ0yzLuSa7RS/L96CSilp/b6g0YbFV24GOZb0GY4hnihoN8AiT90ZbLhfOy7sbfZqHi9bcdFCTBF6INSjm845g7/TkycbEdGdDAzk6eimG+htaPOaUTjtcZ8yU6DTdJQfevbZsfwfDUa2w==","wi":"EklbEXw2Y9ftXLRN","wk":"itaKmdvnifkvSWRn3yQOlHUo3ZRdWjefKFamdFwxrXDl0fgGVPAfm3pVyWvOTWlI"}],"f":"site.bin"};
+const sub = crypto.subtle, te = new TextEncoder();
+const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ITER = 600000;
+const pwKey = async (pw, salt, use) => sub.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, await sub.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, [use]);
+
+const card = document.getElementById('card'), msg = document.getElementById('msg'), go = document.getElementById('go');
+const say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
+const site = fetch(A.f + '?b=' + A.b, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('site ' + r.status); return r.arrayBuffer(); });
+site.catch(() => {});
+const idb = (mode, fn) => new Promise((res, rej) => { const o = indexedDB.open('divisio-acces', 1); o.onupgradeneeded = () => o.result.createObjectStore('k'); o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction('k', mode), st = t.objectStore('k'), r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }; });
+async function siteKey(priv, slot) {
+  const eph = await sub.importKey('raw', b64d(A.eph), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const z = await sub.deriveBits({ name: 'ECDH', public: eph }, priv, 256);
+  const w = await sub.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: te.encode('divisio-site') }, await sub.importKey('raw', z, 'HKDF', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const k = await sub.decrypt({ name: 'AES-GCM', iv: b64d(slot.wi) }, w, b64d(slot.wk));
+  return sub.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
+}
+async function openSite(K) {
+  const buf = new Uint8Array(await site);
+  const pt = await sub.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, K, buf.slice(12));
+  const html = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  try { sessionStorage.setItem('divisio_acces', '1'); } catch (e) {}
+  document.open(); document.write(html); document.close();
+}
+(async () => {
+  try {
+    const m = await idb('readonly', st => st.get('me')), slot = m && A.slots.find(s => s.id === m.id);
+    if (slot) { await openSite(await siteKey(m.key, slot)); return; }
+    if (m) await idb('readwrite', st => st.delete('me'));
+  } catch (e) {}
+  card.hidden = false; document.getElementById('pw').focus();
+})();
+document.getElementById('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pw = document.getElementById('pw').value; if (!pw) return;
+  go.disabled = true; say('Vérification…');
+  let priv = null, slot = null;
+  for (const s of A.slots) {
+    try { const pk = await sub.decrypt({ name: 'AES-GCM', iv: b64d(s.i) }, await pwKey(pw, b64d(s.s), 'decrypt'), b64d(s.e)); priv = await sub.importKey('pkcs8', pk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); slot = s; break; } catch (e) {}
+  }
+  if (!priv) { go.disabled = false; say('Mot de passe incorrect.', true); return; }
+  try {
+    const K = await siteKey(priv, slot);
+    if (document.getElementById('keep').checked) { try { await idb('readwrite', st => st.put({ id: slot.id, key: priv }, 'me')); } catch (e) {} }
+    say('Ouverture…'); await openSite(K);
+  } catch (e) { go.disabled = false; say('Le site n’a pas pu s’ouvrir : recharge la page. (' + e.message + ')', true); }
+});
+</script>
+</body></html>
