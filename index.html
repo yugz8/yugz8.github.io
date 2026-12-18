@@ -52,7 +52,7 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
 </main>
 <div class="foot">© 2026 Hugo de Boelpaep. Tous droits réservés.</div>
 <script>
-const A = {"v":1,"b":"mxsut2qb","eph":"BIBGFdxXsEP2hFt9Oral0vED2cfeKL3otxnC2BEOYg2gOlsNWsUK6i6IA269+ryxKpOfqbzikPzNAWORWQLRueQ=","slots":[{"id":"07c661311326","s":"O9yfCq+sOAKqvHwEJyDhXw==","i":"wu/Ia70BuWiiIbK2","e":"ZcyyU0QlcVX3591r0BF0EmCPX8YdhnrM9+fv7ZkEn+mc+b6YXMccfbHguX0+5gYiOBKff44MAqWmNkbMGQwdP2+Vm6VWdSrHT2XtfKFnsuce8oKnBjEyqdMnov9aLYN7WTN1cVugFd+l8lT4XBECxiL51rBtVYZMWGkj/xNzHcSBxJiwof/8FTc0s3iK28qocm84XQDwBEf1cQ==","wi":"1Wb/7i5x9r9NhvAS","wk":"bt4sCHnp7z8Cm/IqpVP0FIZqu08+a85HfDL+GUSOFs9xdKJ1ER2dZ8LCrh2UJNkU"}],"f":"site.bin"};
+const A = {"v":1,"b":"mxsuypv8","eph":"BDij/YD1SctpKCUTZnidIfTh9tHlHGyjqnck4rKq6OJMP8gE34xw+inNAoKp8e28keM//7qAjpzG2kZKMArE56g=","slots":[{"id":"07c661311326","s":"O9yfCq+sOAKqvHwEJyDhXw==","i":"wu/Ia70BuWiiIbK2","e":"ZcyyU0QlcVX3591r0BF0EmCPX8YdhnrM9+fv7ZkEn+mc+b6YXMccfbHguX0+5gYiOBKff44MAqWmNkbMGQwdP2+Vm6VWdSrHT2XtfKFnsuce8oKnBjEyqdMnov9aLYN7WTN1cVugFd+l8lT4XBECxiL51rBtVYZMWGkj/xNzHcSBxJiwof/8FTc0s3iK28qocm84XQDwBEf1cQ==","wi":"Q5gFsAkZsWwuGx/n","wk":"we2yC5B4o0tDfhriVJT+EqpB3nHTSftbnrW1EJGqejcqpuB2sD69SSi3Z12f8wlI"}],"f":"site.bin"};
 const sub = crypto.subtle, te = new TextEncoder();
 const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -61,7 +61,9 @@ const pwKey = async (pw, salt, use) => sub.deriveKey({ name: 'PBKDF2', salt, ite
 
 const card = document.getElementById('card'), msg = document.getElementById('msg'), go = document.getElementById('go');
 const say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
-const site = fetch(A.f + '?b=' + A.b, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('site ' + r.status); return r.arrayBuffer(); });
+// le navigateur garde cette page jusqu'à 10 minutes : on vérifie qu'il n'y a pas plus récent, sinon on recharge la dernière version
+const fresh = fetch('./?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(h => { const m = /const A = (\{.*?\});/.exec(h); const nb = m ? JSON.parse(m[1]).b : null; if (nb && nb !== A.b) { location.replace(location.pathname + '?v=' + nb + location.hash); return false; } return true; }).catch(() => true);
+const site = fresh.then(ok => ok ? fetch(A.f + '?b=' + A.b, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('site ' + r.status); return r.arrayBuffer(); }) : new Promise(() => {}));
 site.catch(() => {});
 const idb = (mode, fn) => new Promise((res, rej) => { const o = indexedDB.open('divisio-acces', 1); o.onupgradeneeded = () => o.result.createObjectStore('k'); o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction('k', mode), st = t.objectStore('k'), r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }; });
 async function siteKey(priv, slot) {
@@ -79,6 +81,7 @@ async function openSite(K) {
   document.open(); document.write(html); document.close();
 }
 (async () => {
+  if (!(await fresh)) return;
   try {
     const m = await idb('readonly', st => st.get('me')), slot = m && A.slots.find(s => s.id === m.id);
     if (slot) { await openSite(await siteKey(m.key, slot)); return; }
