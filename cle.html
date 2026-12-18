@@ -30,6 +30,9 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
 .sec button{background:#f4dfe5;color:#7a1d3b;margin-top:10px}
 .sec button:hover{background:#efd2da}
 @media(prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}.card{background:#1c1c1e;box-shadow:none}h1{color:#f5f5f7}label,.chk{color:#d1d1d6}input[type=password],input[type=text],textarea{background:#2c2c2e;border-color:#3a3a3c;color:#f5f5f7}}
+.pwrow{position:relative}.pwrow input{padding-right:92px}
+.eye{position:absolute;right:6px;top:6px;width:auto;padding:6px 12px;font-size:13px;font-weight:500;background:#f4dfe5;color:#7a1d3b}
+.eye:hover{background:#efd2da}
 </style></head>
 <body>
 <main class="card">
@@ -40,9 +43,10 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
     <label for="nom">Prénom et nom</label>
     <input type="text" id="nom" required>
     <label for="pw">Mot de passe (12 caractères au moins)</label>
-    <input type="password" id="pw" autocomplete="new-password" minlength="12" required>
+    <div class="pwrow"><input type="password" id="pw" autocomplete="new-password" minlength="12" required><button type="button" class="eye" id="eye" aria-pressed="false">Afficher</button></div>
     <label for="pw2">Confirmer le mot de passe</label>
     <input type="password" id="pw2" autocomplete="new-password" minlength="12" required>
+    <p class="msg" style="margin:-6px 0 14px">Si Chrome propose un mot de passe généré, refuse-le et tape le tien.</p>
     <button type="submit" id="go">Créer mon code d’accès</button>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
   </form>
@@ -64,7 +68,7 @@ const pwKey = async (pw, salt, use) => sub.deriveKey({ name: 'PBKDF2', salt, ite
 const msg = document.getElementById('msg'), say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
 document.getElementById('f').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const nom = document.getElementById('nom').value.trim(), pw = document.getElementById('pw').value, pw2 = document.getElementById('pw2').value;
+  const nom = document.getElementById('nom').value.trim(), pw = document.getElementById('pw').value.trim().normalize('NFC'), pw2 = document.getElementById('pw2').value.trim().normalize('NFC');
   if (pw.length < 12) return say('Le mot de passe doit faire 12 caractères au moins.', true);
   if (pw !== pw2) return say('Les deux mots de passe ne sont pas identiques.', true);
   document.getElementById('go').disabled = true; say('Création du code…');
@@ -77,6 +81,7 @@ document.getElementById('f').addEventListener('submit', async ev => {
   document.getElementById('pw').value = ''; document.getElementById('pw2').value = '';
   say('Code créé.');
 });
+document.getElementById('eye').addEventListener('click', () => { const i = document.getElementById('pw'), e = document.getElementById('eye'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; document.getElementById('pw2').type = i.type; e.textContent = v ? 'Masquer' : 'Afficher'; e.setAttribute('aria-pressed', v); });
 document.getElementById('copy').addEventListener('click', async () => {
   const t = document.getElementById('code'); t.select();
   try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }

@@ -30,6 +30,10 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
 .sec button{background:#f4dfe5;color:#7a1d3b;margin-top:10px}
 .sec button:hover{background:#efd2da}
 @media(prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}.card{background:#1c1c1e;box-shadow:none}h1{color:#f5f5f7}label,.chk{color:#d1d1d6}input[type=password],input[type=text],textarea{background:#2c2c2e;border-color:#3a3a3c;color:#f5f5f7}}
+.pwrow{position:relative}.pwrow input{padding-right:92px}
+.eye{position:absolute;right:6px;top:6px;width:auto;padding:6px 12px;font-size:13px;font-weight:500;background:#f4dfe5;color:#7a1d3b}
+.eye:hover{background:#efd2da}
+.caps{font-size:13px;color:#b3261e;margin:-8px 0 12px}
 </style></head>
 <body>
 <main class="card" id="card" hidden>
@@ -39,7 +43,8 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
   <form id="f" autocomplete="on">
     <input type="text" name="username" value="DIVISIO" autocomplete="username" hidden>
     <label for="pw">Mot de passe</label>
-    <input type="password" id="pw" autocomplete="current-password" required autofocus>
+    <div class="pwrow"><input type="password" id="pw" autocomplete="current-password" required autofocus><button type="button" class="eye" id="eye" aria-pressed="false">Afficher</button></div>
+    <div class="caps" id="caps" hidden>Majuscules activées</div>
     <label class="chk"><input type="checkbox" id="keep" checked> Rester connecté sur cet appareil</label>
     <button type="submit" id="go">Ouvrir DIVISIO</button>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -47,7 +52,7 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;bord
 </main>
 <div class="foot">© 2026 Hugo de Boelpaep. Tous droits réservés.</div>
 <script>
-const A = {"v":1,"b":"mxspi5r6","eph":"BBVTrDx/FLiVzTurRK6nnzr7n72pZLDO0CEOUIlJhGYNcXdZSn1HiKq4gn07hd7ehcJagd0MIv4QT5xPfdrFal0=","slots":[{"id":"65cabdb0d7eb","s":"LNiEX7aF6ormYNpNHGf+4A==","i":"t88Xs5vkEAmTGpFY","e":"2MnY3ItdUTSSiLF9pALAZfeUA1jw/W3BV046un7SS9Zx67yuovtchRjW+KHmRBWHIZ0yzLuSa7RS/L96CSilp/b6g0YbFV24GOZb0GY4hnihoN8AiT90ZbLhfOy7sbfZqHi9bcdFCTBF6INSjm845g7/TkycbEdGdDAzk6eimG+htaPOaUTjtcZ8yU6DTdJQfevbZsfwfDUa2w==","wi":"EklbEXw2Y9ftXLRN","wk":"itaKmdvnifkvSWRn3yQOlHUo3ZRdWjefKFamdFwxrXDl0fgGVPAfm3pVyWvOTWlI"}],"f":"site.bin"};
+const A = {"v":1,"b":"mxsqn2w0","eph":"BETFGVBtZRLcLe2DOPl3Ga/WC/FjYkV1/hyVwtX05b5k3kzShh7G3+z9TxdDyLNfKaLQzSf51Dp1q/fipdcPc7w=","slots":[{"id":"65cabdb0d7eb","s":"LNiEX7aF6ormYNpNHGf+4A==","i":"t88Xs5vkEAmTGpFY","e":"2MnY3ItdUTSSiLF9pALAZfeUA1jw/W3BV046un7SS9Zx67yuovtchRjW+KHmRBWHIZ0yzLuSa7RS/L96CSilp/b6g0YbFV24GOZb0GY4hnihoN8AiT90ZbLhfOy7sbfZqHi9bcdFCTBF6INSjm845g7/TkycbEdGdDAzk6eimG+htaPOaUTjtcZ8yU6DTdJQfevbZsfwfDUa2w==","wi":"uvMArfmhs5MWmzRw","wk":"QJoxLuFwUlKfFEyJ7EhEN0yoTr1suAjIqSKARSbipWPzyxxtoqksx7d548znlZaF"}],"f":"site.bin"};
 const sub = crypto.subtle, te = new TextEncoder();
 const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -81,15 +86,32 @@ async function openSite(K) {
   } catch (e) {}
   card.hidden = false; document.getElementById('pw').focus();
 })();
+const pwI = document.getElementById('pw'), eye = document.getElementById('eye'), caps = document.getElementById('caps');
+eye.addEventListener('click', () => { const v = pwI.type === 'password'; pwI.type = v ? 'text' : 'password'; eye.textContent = v ? 'Masquer' : 'Afficher'; eye.setAttribute('aria-pressed', v); pwI.focus(); });
+const capsChk = ev => { if (ev.getModifierState) caps.hidden = !ev.getModifierState('CapsLock'); };
+pwI.addEventListener('keydown', capsChk); pwI.addEventListener('keyup', capsChk);
 document.getElementById('f').addEventListener('submit', async ev => {
   ev.preventDefault();
   const pw = document.getElementById('pw').value; if (!pw) return;
   go.disabled = true; say('Vérification…');
-  let priv = null, slot = null;
+  // variantes tolérées : espaces en trop au début ou à la fin, accents saisis sous deux formes (Mac / iPhone / Windows)
+  const tries = [...new Set([pw, pw.trim(), pw.normalize('NFC'), pw.normalize('NFD'), pw.trim().normalize('NFC'), pw.trim().normalize('NFD')])];
+  let priv = null, slot = null, lu = null;
   for (const s of A.slots) {
-    try { const pk = await sub.decrypt({ name: 'AES-GCM', iv: b64d(s.i) }, await pwKey(pw, b64d(s.s), 'decrypt'), b64d(s.e)); priv = await sub.importKey('pkcs8', pk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); slot = s; break; } catch (e) {}
+    for (const t of tries) {
+      let pk = null;
+      try { pk = await sub.decrypt({ name: 'AES-GCM', iv: b64d(s.i) }, await pwKey(t, b64d(s.s), 'decrypt'), b64d(s.e)); } catch (e) { continue; }
+      try { priv = await sub.importKey('pkcs8', pk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); slot = s; } catch (e) { lu = e; }
+      break;
+    }
+    if (priv) break;
   }
-  if (!priv) { go.disabled = false; say('Mot de passe incorrect.', true); return; }
+  if (!priv) {
+    go.disabled = false;
+    if (lu) say('Mot de passe reconnu, mais ce navigateur ne lit pas ta clé (' + (lu.name || lu.message) + '). Crée un nouveau code sur yugz8.github.io/cle.html depuis ce navigateur-ci.', true);
+    else say('Mot de passe incorrect. Clique sur « Afficher » pour vérifier ce qui est saisi (Chrome remplit parfois un autre mot de passe enregistré).', true);
+    return;
+  }
   try {
     const K = await siteKey(priv, slot);
     if (document.getElementById('keep').checked) { try { await idb('readwrite', st => st.put({ id: slot.id, key: priv }, 'me')); } catch (e) {} }
