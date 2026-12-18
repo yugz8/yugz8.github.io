@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>test</title><pre id="o">…</pre><script>
+const T = {
+ peb: 'https://data.geopf.fr/wms-v/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=dgac_peb_plan_wmsv&QUERY_LAYERS=dgac_peb_plan_wmsv&STYLES=&FORMAT=image/png&INFO_FORMAT=application/json&CRS=EPSG:2154&BBOX=659394.7,6847281.9,663394.7,6851281.9&WIDTH=400&HEIGHT=400&I=200&J=200&FEATURE_COUNT=10&PROPERTYNAME=zone,nom',
+ sup: 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=wfs_sup:generateur_sup_s&BBOX=659500,6848150,659700,6848350,urn:ogc:def:crs:EPSG::2154&OUTPUTFORMAT=application/json&COUNT=5&PROPERTYNAME=suptype,nomgen,typegen',
+ geoide: 'https://ogc.geo-ide.developpement-durable.gouv.fr/wxs?map=/opt/data/stack/mapfiles/1.4/org_3954051/a266ed5c-db30-41ed-80c4-43036f669a71.internet.map&SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:N_ZONE_REG_PPRN_20090002_S_094&COUNT=1&BBOX=659500,6848150,659700,6848350,urn:ogc:def:crs:EPSG::2154',
+ csw: 'https://ogc.geo-ide.developpement-durable.gouv.fr/csw/all-dataset?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecords&typeNames=csw:Record&resultType=results&elementSetName=brief&maxRecords=5&constraintLanguage=CQL_TEXT&constraint_language_version=1.1.0&constraint=AnyText%20LIKE%20%27%25ZONE_REG_PPRN%25094%25%27'
+};
+(async () => { const out = [];
+ for (const [k, u] of Object.entries(T)) { try { const r = await fetch(u, { credentials: 'omit' }); const t = await r.text(); out.push(k + ' OK ' + r.status + ' ' + t.length + ' ' + t.slice(0, 160).replace(/\s+/g, ' ')); } catch (e) { out.push(k + ' FAIL ' + e.message); } document.getElementById('o').textContent = out.join('\n'); }
+ out.push('FIN'); document.getElementById('o').textContent = out.join('\n'); })();
+</script>
