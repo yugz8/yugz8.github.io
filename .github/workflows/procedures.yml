@@ -1,0 +1,27 @@
+name: Procédures d'urbanisme (Docurba)
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/procedures.yml'
+      - '.github/scripts/procedures.py'
+permissions:
+  contents: write
+concurrency: procedures
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/procedures.py
+      - name: Enregistrer
+        run: |
+          git config user.name "ARPENT (automatique)"
+          git config user.email "noreply@anthropic.com"
+          git add data/procedures
+          git diff --cached --quiet && exit 0
+          git commit -m "Procédures d'urbanisme : mise à jour du $(date +%d/%m/%Y)"
+          git push
